@@ -32,6 +32,7 @@ match ($act) {
     'login' => (new AuthController())->login(),
     'logout' => (new AuthController())->logout(),
     'admin' => (new AuthController())->adminDashboard(),
+    'user' => (new AuthController())->userDashboard(),
     default => http_response_code(404),
 
 };

@@ -12,7 +12,7 @@ class AuthController
     public function login(): void
     {
         if (isset($_SESSION['user'])) {
-            header('Location: ?act=/');
+            header('Location: ' . ($_SESSION['user']['role'] === 'admin' ? '?act=/' : '?act=user'));
             exit;
         }
 
@@ -34,7 +34,7 @@ class AuthController
                 ];
                 unset($_SESSION['csrf_token']);
 
-                header('Location: ?act=/');
+                header('Location: ' . ($user['role'] === 'admin' ? '?act=/' : '?act=user'));
                 exit;
             }
 
@@ -73,5 +73,12 @@ class AuthController
         requireRole('admin');
         $user = $_SESSION['user'];
         require './views/admin.php';
+    }
+
+    public function userDashboard(): void
+    {
+        requireRole('user');
+        $user = $_SESSION['user'];
+        require './views/user.php';
     }
 }

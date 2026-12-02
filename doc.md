@@ -29,7 +29,8 @@ Mô hình MVC
 ## Đăng nhập và phân quyền
 
 - Mở ứng dụng và đăng nhập bằng tài khoản có trong bảng `users`.
-- Trang chủ yêu cầu đăng nhập; `?act=admin` chỉ dành cho tài khoản có `role = 'admin'`.
+- Tài khoản `user` được chuyển đến trang chủ người dùng; `?act=user` chỉ dành cho vai trò này.
+- `?act=admin` chỉ dành cho tài khoản có `role = 'admin'`.
 - Tài khoản có `status = 'locked'` không thể đăng nhập.
 - Mật khẩu trong `users.password` phải được lưu bằng `password_hash($password, PASSWORD_DEFAULT)`.
 - Để đổi quyền, cập nhật cột `role` thành `admin` hoặc `user` cho đúng tài khoản trong database.

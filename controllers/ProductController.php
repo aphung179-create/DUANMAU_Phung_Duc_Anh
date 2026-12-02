@@ -12,6 +12,11 @@ class ProductController
     public function Home()
     {
         requireLogin();
+        if ($_SESSION['user']['role'] === 'user') {
+            header('Location: ?act=user');
+            exit;
+        }
+
         $title = "Đây là trang chủ nhé hahaa";
         $thoiTiet = "Hôm nay trời có vẻ là mưa";
         $user = $_SESSION['user'];
