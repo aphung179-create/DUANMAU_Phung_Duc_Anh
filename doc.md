@@ -34,3 +34,10 @@ Mô hình MVC
 - Tài khoản có `status = 'locked'` không thể đăng nhập.
 - Mật khẩu trong `users.password` phải được lưu bằng `password_hash($password, PASSWORD_DEFAULT)`.
 - Để đổi quyền, cập nhật cột `role` thành `admin` hoặc `user` cho đúng tài khoản trong database.
+
+## Danh mục sản phẩm
+
+- Chạy `database/add_categories.sql` một lần để tạo bảng `categories` và liên kết sản phẩm qua `products.category_id`.
+- Trang chủ user hiển thị danh mục đang hoạt động cùng số sản phẩm đang hoạt động.
+- Thêm dữ liệu danh mục vào `categories` và gán sản phẩm bằng `products.category_id`; các sản phẩm hiện tại chưa được gán danh mục.
+- Admin quản lý danh mục tại `?act=admin`; user chỉ xem danh mục. Tạo, sửa, xóa đều gửi POST kèm CSRF token.

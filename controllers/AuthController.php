@@ -72,6 +72,82 @@ class AuthController
     {
         requireRole('admin');
         $user = $_SESSION['user'];
+        $productModel = new ProductModel();
+        $error = '';
+        $editingCategory = null;
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            verifyCsrfToken();
+            $operation = is_string($_POST['operation'] ?? null) ? $_POST['operation'] : '';
+
+            if ($operation === 'delete') {
+                $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, [
+                    'options' => ['min_range' => 1],
+                ]);
+
+                if ($id === false) {
+                    $error = 'Danh mục không hợp lệ.';
+                } elseif (!$productModel->deleteCategory((int) $id)) {
+                    $error = 'Không tìm thấy danh mục cần xóa.';
+                }
+            } elseif ($operation === 'create' || $operation === 'update') {
+                $name = trim(is_string($_POST['name'] ?? null) ? $_POST['name'] : '');
+                $status = is_string($_POST['status'] ?? null) ? $_POST['status'] : '';
+                $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, [
+                    'options' => ['min_range' => 1],
+                ]);
+
+                if ($name === '' || preg_match('/^.{1,100}$/u', $name) !== 1) {
+                    $error = 'Tên danh mục phải có từ 1 đến 100 ký tự.';
+                } elseif (!in_array($status, ['active', 'inactive'], true)) {
+                    $error = 'Trạng thái danh mục không hợp lệ.';
+                } elseif ($operation === 'update' && $id === false) {
+                    $error = 'Danh mục không hợp lệ.';
+                } elseif ($operation === 'update' && !$productModel->findCategoryById((int) $id)) {
+                    $error = 'Không tìm thấy danh mục cần sửa.';
+                } elseif ($productModel->categoryNameExists(
+                    $name,
+                    $operation === 'update' ? (int) $id : null
+                )) {
+                    $error = 'Tên danh mục đã tồn tại.';
+                } else {
+                    try {
+                        if ($operation === 'create') {
+                            $productModel->createCategory($name, $status);
+                        } else {
+                            $productModel->updateCategory((int) $id, $name, $status);
+                        }
+                    } catch (PDOException $exception) {
+                        if ($exception->getCode() !== '23000') {
+                            throw $exception;
+                        }
+                        $error = 'Tên danh mục đã tồn tại.';
+                    }
+                }
+            } else {
+                $error = 'Thao tác không hợp lệ.';
+            }
+
+            if ($error === '') {
+                header('Location: ?act=admin');
+                exit;
+            }
+        } elseif (isset($_GET['edit'])) {
+            $id = filter_var($_GET['edit'], FILTER_VALIDATE_INT, [
+                'options' => ['min_range' => 1],
+            ]);
+            if ($id === false) {
+                $error = 'Danh mục không hợp lệ.';
+            } else {
+                $editingCategory = $productModel->findCategoryById((int) $id);
+                if (!$editingCategory) {
+                    $error = 'Không tìm thấy danh mục cần sửa.';
+                }
+            }
+        }
+
+        $categories = $productModel->getCategoriesForAdmin();
+        $csrfToken = csrfToken();
         require './views/admin.php';
     }
 
@@ -79,6 +155,7 @@ class AuthController
     {
         requireRole('user');
         $user = $_SESSION['user'];
+        $categories = (new ProductModel())->getAllCategories();
         require './views/user.php';
     }
 }
