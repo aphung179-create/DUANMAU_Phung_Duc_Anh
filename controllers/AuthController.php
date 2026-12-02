@@ -87,8 +87,16 @@ class AuthController
 
                 if ($id === false) {
                     $error = 'Danh mục không hợp lệ.';
-                } elseif (!$productModel->deleteCategory((int) $id)) {
+                } elseif (!($category = $productModel->findCategoryById((int) $id))) {
                     $error = 'Không tìm thấy danh mục cần xóa.';
+                } else {
+                    if ($productModel->deleteCategory((int) $id)) {
+                        if (!empty($category['image_path'])) {
+                            deleteFile($category['image_path']);
+                        }
+                    } else {
+                        $error = 'Không tìm thấy danh mục cần xóa.';
+                    }
                 }
             } elseif ($operation === 'create' || $operation === 'update') {
                 $name = trim(is_string($_POST['name'] ?? null) ? $_POST['name'] : '');
@@ -96,6 +104,9 @@ class AuthController
                 $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, [
                     'options' => ['min_range' => 1],
                 ]);
+                $existingCategory = $operation === 'update' && $id !== false
+                    ? $productModel->findCategoryById((int) $id)
+                    : null;
 
                 if ($name === '' || preg_match('/^.{1,100}$/u', $name) !== 1) {
                     $error = 'Tên danh mục phải có từ 1 đến 100 ký tự.';
@@ -103,7 +114,7 @@ class AuthController
                     $error = 'Trạng thái danh mục không hợp lệ.';
                 } elseif ($operation === 'update' && $id === false) {
                     $error = 'Danh mục không hợp lệ.';
-                } elseif ($operation === 'update' && !$productModel->findCategoryById((int) $id)) {
+                } elseif ($operation === 'update' && !$existingCategory) {
                     $error = 'Không tìm thấy danh mục cần sửa.';
                 } elseif ($productModel->categoryNameExists(
                     $name,
@@ -111,17 +122,36 @@ class AuthController
                 )) {
                     $error = 'Tên danh mục đã tồn tại.';
                 } else {
+                    $newImagePath = null;
+                    $saved = false;
                     try {
-                        if ($operation === 'create') {
-                            $productModel->createCategory($name, $status);
-                        } else {
-                            $productModel->updateCategory((int) $id, $name, $status);
+                        $imageFile = $_FILES['image'] ?? ['error' => UPLOAD_ERR_NO_FILE];
+                        if (!is_array($imageFile)) {
+                            throw new RuntimeException('Tệp ảnh không hợp lệ.');
                         }
+                        $newImagePath = uploadCategoryImage($imageFile);
+
+                        if ($operation === 'create') {
+                            $productModel->createCategory($name, $status, $newImagePath);
+                        } else {
+                            $productModel->updateCategory((int) $id, $name, $status, $newImagePath);
+                        }
+                        $saved = true;
+                    } catch (RuntimeException $exception) {
+                        $error = $exception->getMessage();
                     } catch (PDOException $exception) {
-                        if ($exception->getCode() !== '23000') {
+                        if ($exception->getCode() === '23000') {
+                            $error = 'Tên danh mục đã tồn tại.';
+                        } else {
                             throw $exception;
                         }
-                        $error = 'Tên danh mục đã tồn tại.';
+                    } finally {
+                        if (!$saved && $newImagePath !== null) {
+                            deleteFile($newImagePath);
+                        }
+                    }
+                    if ($saved && $operation === 'update' && $newImagePath !== null && !empty($existingCategory['image_path'])) {
+                        deleteFile($existingCategory['image_path']);
                     }
                 }
             } else {
@@ -155,7 +185,9 @@ class AuthController
     {
         requireRole('user');
         $user = $_SESSION['user'];
-        $categories = (new ProductModel())->getAllCategories();
+        $productModel = new ProductModel();
+        $categories = $productModel->getAllCategories();
+        $products = $productModel->getAllProduct();
         require './views/user.php';
     }
 }

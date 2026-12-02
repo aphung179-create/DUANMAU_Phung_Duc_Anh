@@ -38,6 +38,10 @@ Mô hình MVC
 ## Danh mục sản phẩm
 
 - Chạy `database/add_categories.sql` một lần để tạo bảng `categories` và liên kết sản phẩm qua `products.category_id`.
+- Chạy tiếp `database/add_category_image.sql` một lần để thêm ảnh danh mục.
+- Chạy `database/seed_clothing_shoe_categories.sql` để tạo danh mục mẫu và phân loại ba sản phẩm mẫu.
 - Trang chủ user hiển thị danh mục đang hoạt động cùng số sản phẩm đang hoạt động.
-- Thêm dữ liệu danh mục vào `categories` và gán sản phẩm bằng `products.category_id`; các sản phẩm hiện tại chưa được gán danh mục.
+- Trang chủ user cũng hiển thị sản phẩm đang hoạt động, giá, tồn kho và danh mục (nếu đã gán).
+- Sản phẩm mẫu A được gán vào Quần áo; B và C vào Giày dép. Các sản phẩm khác có thể được gán qua `products.category_id`.
 - Admin quản lý danh mục tại `?act=admin`; user chỉ xem danh mục. Tạo, sửa, xóa đều gửi POST kèm CSRF token.
+- Ảnh danh mục hỗ trợ JPG, PNG, WEBP, tối đa 5 MB; khi sửa không chọn ảnh mới thì ảnh cũ được giữ lại.

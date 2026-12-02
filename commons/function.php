@@ -77,3 +77,46 @@ function deleteFile($file){
         unlink($pathDelete); 
     }
 }
+
+function uploadCategoryImage(array $file): ?string
+{
+    $error = $file['error'] ?? UPLOAD_ERR_NO_FILE;
+    if ($error === UPLOAD_ERR_NO_FILE) {
+        return null;
+    }
+
+    if ($error !== UPLOAD_ERR_OK) {
+        throw new RuntimeException('Không thể tải ảnh lên. Vui lòng chọn lại tệp.');
+    }
+
+    $temporaryPath = $file['tmp_name'] ?? null;
+    $size = $file['size'] ?? null;
+    if (!is_string($temporaryPath) || !is_uploaded_file($temporaryPath)) {
+        throw new RuntimeException('Tệp tải lên không hợp lệ.');
+    }
+    if (!is_int($size) || $size < 1 || $size > 5 * 1024 * 1024) {
+        throw new RuntimeException('Ảnh phải có dung lượng tối đa 5 MB.');
+    }
+
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($temporaryPath);
+    $extensions = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/webp' => 'webp',
+    ];
+    if (!is_string($mime) || !isset($extensions[$mime])) {
+        throw new RuntimeException('Chỉ chấp nhận ảnh JPG, PNG hoặc WEBP.');
+    }
+
+    $imageInfo = getimagesize($temporaryPath);
+    if ($imageInfo === false || $imageInfo['mime'] !== $mime) {
+        throw new RuntimeException('Tệp ảnh không hợp lệ.');
+    }
+
+    $relativePath = 'uploads/categories/' . bin2hex(random_bytes(16)) . '.' . $extensions[$mime];
+    if (!move_uploaded_file($temporaryPath, PATH_ROOT . $relativePath)) {
+        throw new RuntimeException('Không thể lưu ảnh. Vui lòng kiểm tra quyền ghi thư mục uploads/categories.');
+    }
+
+    return $relativePath;
+}
