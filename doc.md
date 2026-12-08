@@ -42,6 +42,9 @@ Mô hình MVC
 - Chạy `database/seed_clothing_shoe_categories.sql` để tạo danh mục mẫu và phân loại ba sản phẩm mẫu.
 - Trang chủ user hiển thị danh mục đang hoạt động cùng số sản phẩm đang hoạt động.
 - Trang chủ user cũng hiển thị sản phẩm đang hoạt động, giá, tồn kho và danh mục (nếu đã gán).
+- Admin quản lý sản phẩm tại `?act=admin-products`: thêm, sửa, xóa, chọn danh mục và bật/tắt trạng thái.
+- User có thể thêm sản phẩm đang bán vào giỏ hàng tại `?act=cart`; giỏ hàng được lưu trong session và kiểm tra theo tồn kho.
+- Giỏ hàng hiện chưa tạo đơn hàng hoặc thanh toán.
 - Sản phẩm mẫu A được gán vào Quần áo; B và C vào Giày dép. Các sản phẩm khác có thể được gán qua `products.category_id`.
 - Admin quản lý danh mục tại `?act=admin`; user chỉ xem danh mục. Tạo, sửa, xóa đều gửi POST kèm CSRF token.
 - Ảnh danh mục hỗ trợ JPG, PNG, WEBP, tối đa 5 MB; khi sửa không chọn ảnh mới thì ảnh cũ được giữ lại.

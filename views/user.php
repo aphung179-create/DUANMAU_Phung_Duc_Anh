@@ -12,6 +12,9 @@
             <a class="text-xl font-bold" href="?act=user">Dior Store</a>
             <div class="flex items-center gap-3">
                 <span class="rounded-full bg-slate-700 px-3 py-1 text-sm">Khách hàng</span>
+                <a class="rounded-lg border border-slate-500 px-3 py-2 text-sm hover:bg-slate-800" href="?act=cart">
+                    Giỏ hàng (<?= (int) $cartCount ?>)
+                </a>
                 <form method="post" action="?act=logout">
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
                     <button class="rounded-lg border border-slate-500 px-3 py-2 text-sm hover:bg-slate-800" type="submit">Đăng xuất</button>
@@ -48,6 +51,20 @@
                                     ? 'Còn ' . (int) $product['stock'] . ' sản phẩm'
                                     : 'Hết hàng' ?>
                             </p>
+                            <?php if ((int) $product['stock'] > 0): ?>
+                                <form class="mt-4" method="post" action="?act=cart">
+                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+                                    <input type="hidden" name="operation" value="add">
+                                    <input type="hidden" name="id" value="<?= (int) $product['id'] ?>">
+                                    <button class="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700" type="submit">
+                                        Thêm vào giỏ
+                                    </button>
+                                </form>
+                            <?php else: ?>
+                                <button class="mt-4 cursor-not-allowed rounded-lg bg-slate-300 px-4 py-2 font-semibold text-slate-600" type="button" disabled>
+                                    Hết hàng
+                                </button>
+                            <?php endif; ?>
                         </article>
                     <?php endforeach; ?>
                 </div>

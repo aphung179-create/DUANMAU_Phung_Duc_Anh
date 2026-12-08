@@ -32,6 +32,8 @@ match ($act) {
     'login' => (new AuthController())->login(),
     'logout' => (new AuthController())->logout(),
     'admin' => (new AuthController())->adminDashboard(),
+    'admin-products' => (new ProductController())->adminProducts(),
+    'cart' => (new ProductController())->cart(),
     'user' => (new AuthController())->userDashboard(),
     default => http_response_code(404),
 

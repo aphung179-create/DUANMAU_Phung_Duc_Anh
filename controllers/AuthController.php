@@ -188,6 +188,8 @@ class AuthController
         $productModel = new ProductModel();
         $categories = $productModel->getAllCategories();
         $products = $productModel->getAllProduct();
+        $cartItems = is_array($_SESSION['cart'] ?? null) ? $_SESSION['cart'] : [];
+        $cartCount = array_sum($cartItems);
         require './views/user.php';
     }
 }

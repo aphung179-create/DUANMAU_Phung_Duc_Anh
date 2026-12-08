@@ -22,6 +22,104 @@ class ProductModel
         return $this->conn->query($sql)->fetchAll();
     }
 
+    public function getProductsForAdmin(): array
+    {
+        $sql = "SELECT p.id, p.name, p.price, p.stock, p.status, p.category_id,
+                       c.name AS category_name
+                FROM products p
+                LEFT JOIN categories c ON c.id = p.category_id
+                ORDER BY p.created_at DESC, p.id DESC";
+
+        return $this->conn->query($sql)->fetchAll();
+    }
+
+    public function getProductCategories(): array
+    {
+        return $this->conn
+            ->query('SELECT id, name FROM categories ORDER BY name')
+            ->fetchAll();
+    }
+
+    public function findProductById(int $id): ?array
+    {
+        $stmt = $this->conn->prepare(
+            'SELECT id, name, price, stock, status, category_id
+             FROM products
+             WHERE id = :id
+             LIMIT 1'
+        );
+        $stmt->execute(['id' => $id]);
+        $product = $stmt->fetch();
+
+        return $product ?: null;
+    }
+
+    public function findActiveProductById(int $id): ?array
+    {
+        $stmt = $this->conn->prepare(
+            "SELECT id, name, price, stock, status
+             FROM products
+             WHERE id = :id AND status = 'active'
+             LIMIT 1"
+        );
+        $stmt->execute(['id' => $id]);
+        $product = $stmt->fetch();
+
+        return $product ?: null;
+    }
+
+    public function createProduct(
+        string $name,
+        float $price,
+        int $stock,
+        ?int $categoryId,
+        string $status
+    ): void {
+        $stmt = $this->conn->prepare(
+            'INSERT INTO products (name, price, stock, category_id, status)
+             VALUES (:name, :price, :stock, :category_id, :status)'
+        );
+        $stmt->execute([
+            'name' => $name,
+            'price' => $price,
+            'stock' => $stock,
+            'category_id' => $categoryId,
+            'status' => $status,
+        ]);
+    }
+
+    public function updateProduct(
+        int $id,
+        string $name,
+        float $price,
+        int $stock,
+        ?int $categoryId,
+        string $status
+    ): void {
+        $stmt = $this->conn->prepare(
+            'UPDATE products
+             SET name = :name, price = :price, stock = :stock,
+                 category_id = :category_id, status = :status
+             WHERE id = :id'
+        );
+        $stmt->execute([
+            'id' => $id,
+            'name' => $name,
+            'price' => $price,
+            'stock' => $stock,
+            'category_id' => $categoryId,
+            'status' => $status,
+        ]);
+    }
+
+    public function deleteProduct(int $id): bool
+    {
+        $stmt = $this->conn->prepare('DELETE FROM products WHERE id = :id');
+        $stmt->execute(['id' => $id]);
+
+        return $stmt->rowCount() > 0;
+    }
+
     public function getAllCategories(): array
     {
         $sql = "SELECT c.id, c.name, c.image_path, COUNT(p.id) AS product_count
