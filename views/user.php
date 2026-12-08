@@ -4,42 +4,46 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dior Store | Trang chủ</title>
-    <link rel="stylesheet" href="assets/style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-    <header class="topbar">
-        <div class="topbar-inner">
-            <a class="brand" href="?act=user">Dior Store</a>
-            <div class="top-actions">
-                <span class="role-pill">Khách hàng</span>
+<body class="min-h-screen bg-slate-100 text-slate-900">
+    <header class="bg-slate-900 text-white">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
+            <a class="text-xl font-bold" href="?act=user">Dior Store</a>
+            <div class="flex items-center gap-3">
+                <span class="rounded-full bg-slate-700 px-3 py-1 text-sm">Khách hàng</span>
                 <form method="post" action="?act=logout">
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
-                    <button class="button-secondary" type="submit">Đăng xuất</button>
+                    <button class="rounded-lg border border-slate-500 px-3 py-2 text-sm hover:bg-slate-800" type="submit">Đăng xuất</button>
                 </form>
             </div>
         </div>
     </header>
 
-    <main class="container">
-        <section class="welcome-card">
-            <p class="eyebrow">Trang chủ</p>
-            <h1>Xin chào <?= htmlspecialchars($user['full_name'], ENT_QUOTES, 'UTF-8') ?>!</h1>
-            <p class="muted">Chào mừng bạn đến với cửa hàng.</p>
+    <main class="mx-auto max-w-6xl px-5 py-8">
+        <section class="rounded-2xl bg-blue-100 p-8">
+            <p class="text-sm font-bold uppercase tracking-wide text-blue-700">Trang chủ</p>
+            <h1 class="mt-2 text-3xl font-bold">Xin chào <?= htmlspecialchars($user['full_name'], ENT_QUOTES, 'UTF-8') ?>!</h1>
+            <p class="mt-2 text-slate-600">Chào mừng bạn đến với cửa hàng.</p>
         </section>
 
-        <section class="spacer-top">
-            <h2>Sản phẩm mới nhất</h2>
-            <p class="muted">Các sản phẩm đang được bán tại cửa hàng.</p>
+        <section class="mt-8">
+            <h2 class="text-2xl font-bold">Sản phẩm mới nhất</h2>
+            <p class="mt-1 text-slate-500">Các sản phẩm đang được bán tại cửa hàng.</p>
             <?php if ($products === []): ?>
-                <div class="empty-state">Hiện chưa có sản phẩm đang hoạt động.</div>
+                <div class="mt-5 rounded-xl border border-dashed border-slate-300 p-8 text-center text-slate-500">
+                    Hiện chưa có sản phẩm đang hoạt động.
+                </div>
             <?php else: ?>
-                <div class="product-grid">
+                <div class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     <?php foreach ($products as $product): ?>
-                        <article class="product-card">
-                            <span class="product-category"><?= htmlspecialchars($product['category_name'], ENT_QUOTES, 'UTF-8') ?></span>
-                            <h3><?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?></h3>
-                            <p class="product-price"><?= number_format((float) $product['price'], 0, ',', '.') ?> ₫</p>
-                            <p class="product-stock">
+                        <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                            <span class="rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-700">
+                                <?= htmlspecialchars($product['category_name'], ENT_QUOTES, 'UTF-8') ?>
+                            </span>
+                            <h3 class="mt-4 text-lg font-bold"><?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?></h3>
+                            <p class="mt-3 text-xl font-bold"><?= number_format((float) $product['price'], 0, ',', '.') ?> ₫</p>
+                            <p class="mt-2 text-sm text-slate-500">
                                 <?= (int) $product['stock'] > 0
                                     ? 'Còn ' . (int) $product['stock'] . ' sản phẩm'
                                     : 'Hết hàng' ?>
@@ -50,22 +54,26 @@
             <?php endif; ?>
         </section>
 
-        <section class="spacer-top">
-            <h2>Danh mục sản phẩm</h2>
-            <p class="muted">Khám phá các danh mục đang có trong cửa hàng.</p>
+        <section class="mt-8">
+            <h2 class="text-2xl font-bold">Danh mục sản phẩm</h2>
+            <p class="mt-1 text-slate-500">Khám phá các danh mục đang có trong cửa hàng.</p>
             <?php if ($categories === []): ?>
-                <div class="empty-state">Hiện chưa có danh mục sản phẩm.</div>
+                <div class="mt-5 rounded-xl border border-dashed border-slate-300 p-8 text-center text-slate-500">
+                    Hiện chưa có danh mục sản phẩm.
+                </div>
             <?php else: ?>
-                <div class="category-grid">
+                <div class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     <?php foreach ($categories as $category): ?>
-                        <article class="category-card">
+                        <article class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
                             <?php if (!empty($category['image_path'])): ?>
-                                <img class="category-image" src="<?= htmlspecialchars($category['image_path'], ENT_QUOTES, 'UTF-8') ?>" alt="">
+                                <img class="h-40 w-full object-cover" src="<?= htmlspecialchars($category['image_path'], ENT_QUOTES, 'UTF-8') ?>" alt="">
                             <?php else: ?>
-                                <div class="category-placeholder" aria-hidden="true">Danh mục</div>
+                                <div class="grid h-40 place-items-center bg-slate-200 text-slate-500" aria-hidden="true">Danh mục</div>
                             <?php endif; ?>
-                            <h3><?= htmlspecialchars($category['name'], ENT_QUOTES, 'UTF-8') ?></h3>
-                            <span class="category-count"><?= (int) $category['product_count'] ?> sản phẩm</span>
+                            <div class="p-5">
+                                <h3 class="font-bold"><?= htmlspecialchars($category['name'], ENT_QUOTES, 'UTF-8') ?></h3>
+                                <span class="mt-2 block text-sm text-slate-500"><?= (int) $category['product_count'] ?> sản phẩm</span>
+                            </div>
                         </article>
                     <?php endforeach; ?>
                 </div>

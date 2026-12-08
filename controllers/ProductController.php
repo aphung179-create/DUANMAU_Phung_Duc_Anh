@@ -1,5 +1,4 @@
 <?php
-// có class chứa các function thực thi xử lý logic 
 class ProductController
 {
     public $modelProduct;
@@ -9,16 +8,17 @@ class ProductController
         $this->modelProduct = new ProductModel();
     }
 
-    public function Home()
+    public function Home(): void
     {
         requireLogin();
+
         if ($_SESSION['user']['role'] === 'user') {
             header('Location: ?act=user');
             exit;
         }
 
-        $title = "Đây là trang chủ nhé hahaa";
-        $thoiTiet = "Hôm nay trời có vẻ là mưa";
+        $title = 'Trang chủ quản trị';
+        $thoiTiet = 'Chào mừng bạn đến với hệ thống quản lý cửa hàng.';
         $user = $_SESSION['user'];
         require_once './views/trangchu.php';
     }
