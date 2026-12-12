@@ -41,10 +41,18 @@ class ProductController
             ]);
 
             if ($operation === 'delete') {
+                $existingProduct = $productId === false
+                    ? null
+                    : $productModel->findProductById((int) $productId);
+
                 if ($productId === false) {
                     $error = 'Sản phẩm không hợp lệ.';
+                } elseif (!$existingProduct) {
+                    $error = 'Không tìm thấy sản phẩm cần xóa.';
                 } elseif (!$productModel->deleteProduct((int) $productId)) {
                     $error = 'Không tìm thấy sản phẩm cần xóa.';
+                } else {
+                    deleteProductImage($existingProduct['image_path']);
                 }
             } elseif ($operation === 'create' || $operation === 'update') {
                 $name = trim(is_string($_POST['name'] ?? null) ? $_POST['name'] : '');
@@ -55,10 +63,14 @@ class ProductController
                 $categoryInput = is_string($_POST['category_id'] ?? null) ? $_POST['category_id'] : '';
                 $status = is_string($_POST['status'] ?? null) ? $_POST['status'] : '';
                 $categoryId = null;
+                $existingProduct = $operation === 'update' && $productId !== false
+                    ? $productModel->findProductById((int) $productId)
+                    : null;
+                $editingProduct = $existingProduct;
 
                 if ($operation === 'update' && $productId === false) {
                     $error = 'Sản phẩm không hợp lệ.';
-                } elseif ($operation === 'update' && !$productModel->findProductById((int) $productId)) {
+                } elseif ($operation === 'update' && !$existingProduct) {
                     $error = 'Không tìm thấy sản phẩm cần sửa.';
                 } elseif ($name === '' || preg_match('/^.{1,150}$/u', $name) !== 1) {
                     $error = 'Tên sản phẩm phải có từ 1 đến 150 ký tự.';
@@ -77,18 +89,42 @@ class ProductController
                     $error = 'Danh mục sản phẩm không hợp lệ.';
                 } else {
                     $price = (float) $priceInput;
+                    $newImagePath = null;
+                    $saved = false;
 
-                    if ($operation === 'create') {
-                        $productModel->createProduct($name, $price, (int) $stock, $categoryId, $status);
-                    } else {
-                        $productModel->updateProduct(
-                            (int) $productId,
-                            $name,
-                            $price,
-                            (int) $stock,
-                            $categoryId,
-                            $status
-                        );
+                    try {
+                        $imageFile = $_FILES['image'] ?? ['error' => UPLOAD_ERR_NO_FILE];
+                        if (!is_array($imageFile)) {
+                            throw new RuntimeException('Tệp ảnh không hợp lệ.');
+                        }
+                        $newImagePath = uploadProductImage($imageFile);
+
+                        if ($operation === 'create') {
+                            $productModel->createProduct($name, $price, (int) $stock, $categoryId, $status, $newImagePath);
+                        } else {
+                            $productModel->updateProduct(
+                                (int) $productId,
+                                $name,
+                                $price,
+                                (int) $stock,
+                                $categoryId,
+                                $status,
+                                $newImagePath
+                            );
+                        }
+                        $saved = true;
+                    } catch (PDOException $exception) {
+                        throw $exception;
+                    } catch (RuntimeException $exception) {
+                        $error = $exception->getMessage();
+                    } finally {
+                        if (!$saved) {
+                            deleteProductImage($newImagePath);
+                        }
+                    }
+
+                    if ($saved && $operation === 'update' && $newImagePath !== null) {
+                        deleteProductImage($existingProduct['image_path']);
                     }
                 }
             } else {
@@ -130,65 +166,82 @@ class ProductController
         }
 
         $productModel = new ProductModel();
+        $orderModel = new OrderModel();
         $error = '';
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             verifyCsrfToken();
 
             $operation = is_string($_POST['operation'] ?? null) ? $_POST['operation'] : '';
-            $productId = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, [
-                'options' => ['min_range' => 1],
-            ]);
-
-            if ($productId === false) {
-                $error = 'Sản phẩm không hợp lệ.';
-            } elseif ($operation === 'remove') {
-                unset($_SESSION['cart'][$productId]);
-            } else {
-                $product = $productModel->findActiveProductById((int) $productId);
-
-                if (!$product) {
-                    $error = 'Sản phẩm không còn được bán.';
-                } elseif ($operation === 'add') {
-                    $currentQuantity = (int) ($_SESSION['cart'][$productId] ?? 0);
-
-                    if ((int) $product['stock'] < 1) {
-                        $error = 'Sản phẩm hiện đã hết hàng.';
-                    } elseif ($currentQuantity + 1 > (int) $product['stock']) {
-                        $error = 'Số lượng trong giỏ đã đạt mức tồn kho.';
-                    } else {
-                        $_SESSION['cart'][$productId] = $currentQuantity + 1;
-                        $_SESSION['cart_message'] = 'Đã thêm sản phẩm vào giỏ hàng.';
-                    }
-                } elseif ($operation === 'update') {
-                    $quantity = filter_var($_POST['quantity'] ?? null, FILTER_VALIDATE_INT, [
-                        'options' => ['min_range' => 1],
-                    ]);
-
-                    if ($quantity === false) {
-                        $error = 'Số lượng phải lớn hơn 0.';
-                    } elseif ($quantity > (int) $product['stock']) {
-                        $error = 'Số lượng vượt quá tồn kho.';
-                    } else {
-                        $_SESSION['cart'][$productId] = $quantity;
-                    }
-                } else {
-                    $error = 'Thao tác giỏ hàng không hợp lệ.';
+            if ($operation === 'checkout') {
+                try {
+                    $orderId = $orderModel->createOrder((int) $_SESSION['user']['id'], $_SESSION['cart']);
+                    $_SESSION['cart'] = [];
+                    $_SESSION['cart_message'] = 'Đặt hàng thành công. Mã đơn hàng: #' . $orderId;
+                    header('Location: ?act=cart');
+                    exit;
+                } catch (PDOException $exception) {
+                    throw $exception;
+                } catch (RuntimeException $exception) {
+                    $error = $exception->getMessage();
                 }
-            }
+            } else {
+                $productId = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, [
+                    'options' => ['min_range' => 1],
+                ]);
 
-            if ($error === '') {
-                header('Location: ?act=cart');
-                exit;
+                if ($productId === false) {
+                    $error = 'Sản phẩm không hợp lệ.';
+                } elseif ($operation === 'remove') {
+                    unset($_SESSION['cart'][$productId]);
+                } else {
+                    $product = $productModel->findActiveProductById((int) $productId);
+
+                    if (!$product) {
+                        $error = 'Sản phẩm không còn được bán.';
+                    } elseif ($operation === 'add') {
+                        $currentQuantity = (int) ($_SESSION['cart'][$productId] ?? 0);
+
+                        if ((int) $product['stock'] < 1) {
+                            $error = 'Sản phẩm hiện đã hết hàng.';
+                        } elseif ($currentQuantity + 1 > (int) $product['stock']) {
+                            $error = 'Số lượng trong giỏ đã đạt mức tồn kho.';
+                        } else {
+                            $_SESSION['cart'][$productId] = $currentQuantity + 1;
+                            $_SESSION['cart_message'] = 'Đã thêm sản phẩm vào giỏ hàng.';
+                        }
+                    } elseif ($operation === 'update') {
+                        $quantity = filter_var($_POST['quantity'] ?? null, FILTER_VALIDATE_INT, [
+                            'options' => ['min_range' => 1],
+                        ]);
+
+                        if ($quantity === false) {
+                            $error = 'Số lượng phải lớn hơn 0.';
+                        } elseif ($quantity > (int) $product['stock']) {
+                            $error = 'Số lượng vượt quá tồn kho.';
+                        } else {
+                            $_SESSION['cart'][$productId] = $quantity;
+                        }
+                    } else {
+                        $error = 'Thao tác giỏ hàng không hợp lệ.';
+                    }
+                }
+
+                if ($error === '') {
+                    header('Location: ?act=cart');
+                    exit;
+                }
             }
         }
 
         $cartItems = [];
         $total = 0;
+        $canCheckout = $_SESSION['cart'] !== [];
         foreach ($_SESSION['cart'] as $productId => $quantity) {
             $product = $productModel->findProductById((int) $productId);
             if (!$product) {
                 unset($_SESSION['cart'][$productId]);
+                $canCheckout = false;
                 continue;
             }
 
@@ -204,6 +257,9 @@ class ProductController
                 'available' => $available,
                 'line_total' => $lineTotal,
             ];
+            if (!$available) {
+                $canCheckout = false;
+            }
             $total += $lineTotal;
         }
 

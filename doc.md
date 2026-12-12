@@ -39,12 +39,19 @@ Mô hình MVC
 
 - Chạy `database/add_categories.sql` một lần để tạo bảng `categories` và liên kết sản phẩm qua `products.category_id`.
 - Chạy tiếp `database/add_category_image.sql` một lần để thêm ảnh danh mục.
-- Chạy `database/seed_clothing_shoe_categories.sql` để tạo danh mục mẫu và phân loại ba sản phẩm mẫu.
+- Chạy `database/seed_clothing_shoe_categories.sql` để tạo danh mục Quần, Áo, Giày và phân loại sản phẩm mẫu.
+- Chạy `database/add_product_image.sql` một lần để bật ảnh sản phẩm.
+- Chạy `database/seed_dior_demo_products.sql` để đổi tên và thêm ảnh minh họa cho ba sản phẩm demo.
 - Trang chủ user hiển thị danh mục đang hoạt động cùng số sản phẩm đang hoạt động.
-- Trang chủ user cũng hiển thị sản phẩm đang hoạt động, giá, tồn kho và danh mục (nếu đã gán).
+- Trang chủ user cũng hiển thị ảnh, tên, giá, tồn kho và danh mục sản phẩm đang hoạt động.
 - Admin quản lý sản phẩm tại `?act=admin-products`: thêm, sửa, xóa, chọn danh mục và bật/tắt trạng thái.
+- Admin có thể tải ảnh JPG, PNG hoặc WEBP tối đa 5 MB lên cho sản phẩm; ảnh minh họa demo không phải ảnh sản phẩm chính thức.
 - User có thể thêm sản phẩm đang bán vào giỏ hàng tại `?act=cart`; giỏ hàng được lưu trong session và kiểm tra theo tồn kho.
-- Giỏ hàng hiện chưa tạo đơn hàng hoặc thanh toán.
+- Thanh toán trực tuyến chưa được tích hợp.
+- Chạy `database/create_order_tables.sql` một lần để bật đặt hàng.
+- Khách hàng có thể đặt mua toàn bộ giỏ hàng; tồn kho được trừ khi đơn hàng được lưu.
+- Admin xem các đơn hàng và thông tin sản phẩm tại `?act=admin-orders`.
+- Đơn demo dùng tên và email tài khoản hiện tại; không yêu cầu thông tin giao hàng hoặc thanh toán.
 - Sản phẩm mẫu A được gán vào Quần áo; B và C vào Giày dép. Các sản phẩm khác có thể được gán qua `products.category_id`.
 - Admin quản lý danh mục tại `?act=admin`; user chỉ xem danh mục. Tạo, sửa, xóa đều gửi POST kèm CSRF token.
 - Ảnh danh mục hỗ trợ JPG, PNG, WEBP, tối đa 5 MB; khi sửa không chọn ảnh mới thì ảnh cũ được giữ lại.

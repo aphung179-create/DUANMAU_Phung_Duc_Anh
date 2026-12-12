@@ -12,6 +12,7 @@
             <a class="text-xl font-bold" href="?act=/">Dior Store</a>
             <div class="flex items-center gap-3">
                 <span class="rounded-full bg-slate-700 px-3 py-1 text-sm">Quản trị</span>
+                <a class="rounded-lg border border-slate-500 px-3 py-2 text-sm hover:bg-slate-800" href="?act=admin-orders">Đơn hàng</a>
                 <a class="rounded-lg border border-slate-500 px-3 py-2 text-sm hover:bg-slate-800" href="?act=/">Trang chủ</a>
                 <a class="rounded-lg border border-slate-500 px-3 py-2 text-sm hover:bg-slate-800" href="?act=admin-products">Quản lý sản phẩm</a>
                 <form method="post" action="?act=logout">

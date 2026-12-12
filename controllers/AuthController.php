@@ -187,11 +187,29 @@ class AuthController
         $user = $_SESSION['user'];
         $productModel = new ProductModel();
         $categories = $productModel->getAllCategories();
+        $categoryInput = is_string($_GET['category'] ?? null) ? $_GET['category'] : '';
+        $selectedCategoryId = null;
+        foreach ($categories as $category) {
+            if ((string) $category['id'] === $categoryInput) {
+                $selectedCategoryId = (int) $category['id'];
+                break;
+            }
+        }
         $searchKeyword = trim(is_string($_GET['q'] ?? null) ? $_GET['q'] : '');
         $searchKeyword = mb_substr($searchKeyword, 0, 100);
-        $products = $productModel->getAllProduct($searchKeyword);
+        $products = $productModel->getAllProduct($searchKeyword, $selectedCategoryId);
         $cartItems = is_array($_SESSION['cart'] ?? null) ? $_SESSION['cart'] : [];
         $cartCount = array_sum($cartItems);
         require './views/user.php';
+    }
+
+    public function adminOrders(): void
+    {
+        requireRole('admin');
+
+        $user = $_SESSION['user'];
+        $orders = (new OrderModel())->getOrdersForAdmin();
+        $csrfToken = csrfToken();
+        require './views/admin_orders.php';
     }
 }

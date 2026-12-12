@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-labelledby="title">
+  <title id="title">Minh họa dép sandal</title>
+  <rect width="640" height="480" fill="#f3f0e9"/>
+  <circle cx="320" cy="230" r="165" fill="#e8e2d7"/>
+  <path d="M282 91c54-10 91 29 104 96l50 157c13 42-11 72-52 78-52 7-117-25-152-74-43-60-50-150-18-212 15-29 39-41 68-45z" fill="#f8f6f1" stroke="#42413e" stroke-width="9"/>
+  <path d="M245 183c38-16 84-17 124-3l29 89c-46 18-99 18-145 1-15-26-18-59-8-87z" fill="#b9afa1" stroke="#42413e" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M228 293c43 19 96 24 147 12m-134 17c37 21 83 33 127 30" fill="none" stroke="#d7d0c5" stroke-width="6" stroke-linecap="round"/>
+</svg>

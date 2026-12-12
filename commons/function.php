@@ -80,6 +80,16 @@ function deleteFile($file){
 
 function uploadCategoryImage(array $file): ?string
 {
+    return uploadImageToDirectory($file, 'uploads/categories');
+}
+
+function uploadProductImage(array $file): ?string
+{
+    return uploadImageToDirectory($file, 'uploads/imgproduct');
+}
+
+function uploadImageToDirectory(array $file, string $directory): ?string
+{
     $error = $file['error'] ?? UPLOAD_ERR_NO_FILE;
     if ($error === UPLOAD_ERR_NO_FILE) {
         return null;
@@ -113,10 +123,23 @@ function uploadCategoryImage(array $file): ?string
         throw new RuntimeException('Tệp ảnh không hợp lệ.');
     }
 
-    $relativePath = 'uploads/categories/' . bin2hex(random_bytes(16)) . '.' . $extensions[$mime];
+    $directoryPath = PATH_ROOT . $directory;
+    if (!is_dir($directoryPath) && !mkdir($directoryPath, 0755, true) && !is_dir($directoryPath)) {
+        throw new RuntimeException('Không thể tạo thư mục lưu ảnh.');
+    }
+
+    $relativePath = $directory . '/' . bin2hex(random_bytes(16)) . '.' . $extensions[$mime];
     if (!move_uploaded_file($temporaryPath, PATH_ROOT . $relativePath)) {
-        throw new RuntimeException('Không thể lưu ảnh. Vui lòng kiểm tra quyền ghi thư mục uploads/categories.');
+        throw new RuntimeException('Không thể lưu ảnh. Vui lòng kiểm tra quyền ghi thư mục ' . $directory . '.');
     }
 
     return $relativePath;
+}
+
+function deleteProductImage(?string $imagePath): void
+{
+    $uploadPrefix = 'uploads/imgproduct/';
+    if ($imagePath !== null && strpos($imagePath, $uploadPrefix) === 0) {
+        deleteFile($imagePath);
+    }
 }

@@ -18,6 +18,7 @@ require_once './controllers/AuthController.php';
 
 // Require toàn bộ file Models
 require_once './models/ProductModel.php';
+require_once './models/OrderModel.php';
 require_once './models/AuthModel.php';
 
 // Route
@@ -33,6 +34,7 @@ match ($act) {
     'logout' => (new AuthController())->logout(),
     'admin' => (new AuthController())->adminDashboard(),
     'admin-products' => (new ProductController())->adminProducts(),
+    'admin-orders' => (new AuthController())->adminOrders(),
     'cart' => (new ProductController())->cart(),
     'user' => (new AuthController())->userDashboard(),
     default => http_response_code(404),

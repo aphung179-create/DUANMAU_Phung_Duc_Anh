@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-labelledby="title">
+  <title id="title">Minh họa giày sneaker</title>
+  <rect width="640" height="480" fill="#f3f0e9"/>
+  <circle cx="320" cy="230" r="165" fill="#e8e2d7"/>
+  <path d="M118 291c31-7 58-26 77-55l35-53 76 41c29 16 53 38 72 64l39 10c34 9 61 33 73 66l8 24H114c-14-24-11-55 4-77z" fill="#faf9f5" stroke="#42413e" stroke-width="9" stroke-linejoin="round"/>
+  <path d="m115 350 383 5c12 1 21 10 21 22v13H132c-17 0-29-17-17-40z" fill="#d3cdc2" stroke="#42413e" stroke-width="8" stroke-linejoin="round"/>
+  <path d="m240 205 46 62m-24-74 48 62m-28-76 48 61m-143 41 83 16m-102 5 102 17" fill="none" stroke="#858078" stroke-width="7" stroke-linecap="round"/>
+  <path d="M183 296c23 13 48 17 75 13m68 7 76 9" fill="none" stroke="#c1b9ad" stroke-width="6" stroke-linecap="round"/>
+</svg>

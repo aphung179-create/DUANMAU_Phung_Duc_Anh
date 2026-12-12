@@ -9,15 +9,20 @@ class ProductModel
     }
 
     // Viết truy vấn danh sách sản phẩm 
-    public function getAllProduct(?string $keyword = null): array
+    public function getAllProduct(?string $keyword = null, ?int $categoryId = null): array
     {
-        $sql = "SELECT p.id, p.name, p.price, p.stock,
+        $sql = "SELECT p.id, p.name, p.image_path, p.price, p.stock,
                        COALESCE(c.name, 'Chưa phân loại') AS category_name
                 FROM products p
                 LEFT JOIN categories c
                     ON c.id = p.category_id AND c.status = 'active'
                 WHERE p.status = 'active'";
         $params = [];
+
+        if ($categoryId !== null) {
+            $sql .= ' AND p.category_id = :category_id';
+            $params['category_id'] = $categoryId;
+        }
 
         if ($keyword !== null && trim($keyword) !== '') {
             $words = preg_split('/\s+/u', trim($keyword), -1, PREG_SPLIT_NO_EMPTY);
@@ -50,7 +55,7 @@ class ProductModel
 
     public function getProductsForAdmin(): array
     {
-        $sql = "SELECT p.id, p.name, p.price, p.stock, p.status, p.category_id,
+        $sql = "SELECT p.id, p.name, p.image_path, p.price, p.stock, p.status, p.category_id,
                        c.name AS category_name
                 FROM products p
                 LEFT JOIN categories c ON c.id = p.category_id
@@ -62,14 +67,14 @@ class ProductModel
     public function getProductCategories(): array
     {
         return $this->conn
-            ->query('SELECT id, name FROM categories ORDER BY name')
+            ->query("SELECT id, name FROM categories WHERE status = 'active' ORDER BY name")
             ->fetchAll();
     }
 
     public function findProductById(int $id): ?array
     {
         $stmt = $this->conn->prepare(
-            'SELECT id, name, price, stock, status, category_id
+            'SELECT id, name, image_path, price, stock, status, category_id
              FROM products
              WHERE id = :id
              LIMIT 1'
@@ -99,14 +104,16 @@ class ProductModel
         float $price,
         int $stock,
         ?int $categoryId,
-        string $status
+        string $status,
+        ?string $imagePath
     ): void {
         $stmt = $this->conn->prepare(
-            'INSERT INTO products (name, price, stock, category_id, status)
-             VALUES (:name, :price, :stock, :category_id, :status)'
+            'INSERT INTO products (name, image_path, price, stock, category_id, status)
+             VALUES (:name, :image_path, :price, :stock, :category_id, :status)'
         );
         $stmt->execute([
             'name' => $name,
+            'image_path' => $imagePath,
             'price' => $price,
             'stock' => $stock,
             'category_id' => $categoryId,
@@ -120,17 +127,20 @@ class ProductModel
         float $price,
         int $stock,
         ?int $categoryId,
-        string $status
+        string $status,
+        ?string $imagePath
     ): void {
         $stmt = $this->conn->prepare(
             'UPDATE products
-             SET name = :name, price = :price, stock = :stock,
+             SET name = :name, image_path = COALESCE(:image_path, image_path),
+                 price = :price, stock = :stock,
                  category_id = :category_id, status = :status
              WHERE id = :id'
         );
         $stmt->execute([
             'id' => $id,
             'name' => $name,
+            'image_path' => $imagePath,
             'price' => $price,
             'stock' => $stock,
             'category_id' => $categoryId,
@@ -148,13 +158,15 @@ class ProductModel
 
     public function getAllCategories(): array
     {
-        $sql = "SELECT c.id, c.name, c.image_path, COUNT(p.id) AS product_count
+        $sql = "SELECT c.id, c.name
                 FROM categories c
-                LEFT JOIN products p
-                    ON p.category_id = c.id AND p.status = 'active'
                 WHERE c.status = 'active'
-                GROUP BY c.id, c.name, c.image_path
-                ORDER BY c.name";
+                ORDER BY CASE c.name
+                    WHEN 'Quần' THEN 0
+                    WHEN 'Áo' THEN 1
+                    WHEN 'Giày dép' THEN 2
+                    ELSE 3
+                END, c.name";
 
         return $this->conn->query($sql)->fetchAll();
     }

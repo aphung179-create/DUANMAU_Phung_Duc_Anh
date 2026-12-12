@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-labelledby="title">
+  <title id="title">Minh họa áo thun</title>
+  <rect width="640" height="480" fill="#f3f0e9"/>
+  <circle cx="320" cy="228" r="165" fill="#e8e2d7"/>
+  <path d="m222 112 57-28h82l57 28 87 69-48 61-52-39v166H235V203l-52 39-48-61z" fill="#f9f8f4" stroke="#42413e" stroke-width="8" stroke-linejoin="round"/>
+  <path d="m279 84 15 43h52l15-43M294 127l26 34 26-34" fill="none" stroke="#77736c" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M253 196v128m134-128v128" stroke="#d3cdc2" stroke-width="5"/>
+  <path d="M180 397h280" stroke="#c6beb1" stroke-width="4" stroke-linecap="round"/>
+</svg>
