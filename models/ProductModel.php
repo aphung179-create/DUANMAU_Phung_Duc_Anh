@@ -9,15 +9,41 @@ class ProductModel
     }
 
     // Viết truy vấn danh sách sản phẩm 
-    public function getAllProduct(): array
+    public function getAllProduct(?string $keyword = null): array
     {
         $sql = "SELECT p.id, p.name, p.price, p.stock,
                        COALESCE(c.name, 'Chưa phân loại') AS category_name
                 FROM products p
                 LEFT JOIN categories c
                     ON c.id = p.category_id AND c.status = 'active'
-                WHERE p.status = 'active'
-                ORDER BY p.created_at DESC, p.id DESC";
+                WHERE p.status = 'active'";
+        $params = [];
+
+        if ($keyword !== null && trim($keyword) !== '') {
+            $words = preg_split('/\s+/u', trim($keyword), -1, PREG_SPLIT_NO_EMPTY);
+            $conditions = [];
+
+            foreach ($words as $index => $word) {
+                $nameParam = 'name_keyword_' . $index;
+                $categoryParam = 'category_keyword_' . $index;
+                $conditions[] = "(p.name LIKE :{$nameParam} OR c.name LIKE :{$categoryParam})";
+                $escapedWord = '%' . str_replace(['%', '_'], ['\%', '\_'], $word) . '%';
+                $params[$nameParam] = $escapedWord;
+                $params[$categoryParam] = $escapedWord;
+            }
+
+            if ($conditions !== []) {
+                $sql .= ' AND (' . implode(' OR ', $conditions) . ')';
+            }
+        }
+
+        $sql .= ' ORDER BY p.created_at DESC, p.id DESC';
+
+        if ($params !== []) {
+            $stmt = $this->conn->prepare($sql);
+            $stmt->execute($params);
+            return $stmt->fetchAll();
+        }
 
         return $this->conn->query($sql)->fetchAll();
     }

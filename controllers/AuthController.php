@@ -187,7 +187,9 @@ class AuthController
         $user = $_SESSION['user'];
         $productModel = new ProductModel();
         $categories = $productModel->getAllCategories();
-        $products = $productModel->getAllProduct();
+        $searchKeyword = trim(is_string($_GET['q'] ?? null) ? $_GET['q'] : '');
+        $searchKeyword = mb_substr($searchKeyword, 0, 100);
+        $products = $productModel->getAllProduct($searchKeyword);
         $cartItems = is_array($_SESSION['cart'] ?? null) ? $_SESSION['cart'] : [];
         $cartCount = array_sum($cartItems);
         require './views/user.php';
